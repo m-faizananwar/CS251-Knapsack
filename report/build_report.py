@@ -281,15 +281,17 @@ def build_html(N, shots):
 </div>
 
 <h2><span class="num">1</span>Summary</h2>
-<p>We implemented the three algorithms our proposal promised, plus four small improvements: a Gray-code exhaustive search,
-a vectorised DP, a space-saving 1-D DP with a bit matrix, and a repaired greedy with a proven guarantee. Every complexity
-bound is tied to a loop in our code and confirmed by a measured slope. Exhaustive search grows as 2<sup>n</sup>, with fitted
-slope {N['e1_slope']:.2f} against 2<sup>n</sup>. DP is linear in both n and W, with slopes {N['e3_slope_n']:.2f} and
-{N['e3_slope_W']:.2f}. Greedy follows n log n.</p>
-<p>The flood-relief case study gives the headline. At our 2,000 kg truck, greedy happens to find the optimum. Sweeping
-the truck size shows this is luck: greedy is suboptimal at {100 * N['e7_share_subopt']:.0f}% of the capacities we tried and
-loses up to {f0(N['e7_worst'].lost_people)} people. On the reduced instance used for the exhaustive cross-check, it loses {lost_red}.
-We built an interactive visualizer so the class can see these effects live.</p>
+<p><b>The question.</b> A relief truck can carry 2,000 kg, but the warehouse holds 2,489 kg of supplies. Every bundle goes on whole
+or stays behind. Which bundles should we load so the truck helps as many people as possible? This is the 0/1 knapsack problem.</p>
+<p><b>What we did.</b> We solved it three ways, as our proposal promised. Exhaustive search tries every possible load. Dynamic
+programming builds the best answer step by step. Greedy takes the bundles that help the most people per kilogram first. We tested
+all three, timed them carefully, and checked every complexity claim against our measurements.</p>
+<p><b>What we found.</b> Exhaustive search doubles in time with every extra item, so it only works for small inputs. Dynamic
+programming grows in a straight line with the number of items and the truck size, and memory is its real limit. Greedy is very fast
+and usually close to the best answer, but it can fail badly. On our truck it happened to match the best load at 2,000 kg, yet at
+500 kg it left {f0(N['e7_worst'].lost_people)} people behind.</p>
+<p><b>Our recommendation.</b> For a single relief truck, use dynamic programming. It finds the best load in about a millisecond,
+so there is no reason to accept greedy's risk.</p>
 
 <h2><span class="num">●</span>Project components at a glance</h2>
 <p>Everything we built, what it does, and where it lives in the submitted code.</p>
