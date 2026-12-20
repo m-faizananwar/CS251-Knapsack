@@ -44,9 +44,10 @@ def main():
     data = {"truck": {k: truck[k] for k in ["weights", "values", "labels", "capacity"]},
             "sweep": sweep[["W", "opt", "greedy", "lost"]].to_dict("records"),
             "gaps": gap.to_dict("records"), "constants": constants()}
+    (ROOT / "app" / "src" / "data.json").write_text(json.dumps(data))
     html = (ROOT / "visualizer" / "template.html").read_text().replace("/*__DATA__*/", json.dumps(data)).replace("/*__FONTS__*/", font_css())
-    (ROOT / "visualizer" / "index.html").write_text(html)
-    print("visualizer/index.html written", {k: round(v, 3) for k, v in data["constants"].items()})
+    (ROOT / "visualizer" / "legacy.html").write_text(html)
+    print("app/src/data.json and visualizer/legacy.html written", {k: round(v, 3) for k, v in data["constants"].items()})
 
 
 if __name__ == "__main__":

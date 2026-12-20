@@ -16,7 +16,7 @@ loading one 2,000 kg flood-relief truck so that it supports as many people as po
 | `tests/test_knapsack.py` | 98 tests: hand-checked edge cases and randomised cross-checks against an independent brute force |
 | `experiments/run_experiments.py` | every experiment, writing CSVs and figures to `results/` |
 | `case_study/build_data.py` | builds `data/relief_truck.json` (40 bundles) and the reduced n = 20 instance, with every assumption |
-| `visualizer/index.html` | interactive demo (one file, works offline): load the truck, watch the DP table fill, the greedy trap, a cost explorer |
+| `visualizer/index.html` | interactive demo (one file, works offline): load the truck, watch the DP table fill, the greedy trap, a cost explorer. Source in `app/` (React, Motion, beUI, React Bits) |
 | `report/` and `slides/` | final report and presentation |
 
 ## Run it
