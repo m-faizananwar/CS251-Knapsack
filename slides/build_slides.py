@@ -105,6 +105,16 @@ ul.t{gap:14px}
 .cmp{display:grid;grid-template-columns:1.1fr 1fr 1fr 1fr;border-radius:16px;overflow:hidden;font-size:18px}
 .cmp div{padding:10px 16px;border-top:1px solid rgba(255,255,255,.07)}
 .cmp .h{font-weight:600;color:#8B93A7;font-size:14px;letter-spacing:.08em;text-transform:uppercase;border-top:0}
+.split{display:grid;grid-template-columns:1.55fr 1fr;gap:18px;height:470px;margin-top:20px}
+.split .chartbox{display:flex;align-items:center;padding:20px 22px}
+.take{display:flex;flex-direction:column;justify-content:center;padding:30px 30px}
+.tall{margin-top:34px}
+.tall .card{padding:34px 32px 30px}
+.tall h3{flex-direction:column;align-items:flex-start;gap:18px;font-size:31px;margin-bottom:14px}
+.tall p{font-size:22.5px}
+.tall ul.t li{font-size:21px}
+.take .big{font-size:84px;margin-bottom:14px}
+.take p{font-size:23px;line-height:1.4}
 """
 
 
@@ -133,162 +143,110 @@ def main():
     S = []  # (theme, presenter, body)
     from knapsack.core import Instance
     full = Instance.from_json(ROOT / "data" / "relief_truck.json")
+    kit = lambda i: "water treatment" in full.labels[i].lower()
+
     def bar(sol, label, col):
-        segs = "".join(f'<span title="{full.labels[i]}" style="width:{100 * full.weights[i] / Wst:.2f}%;background:{"#34D399" if "water treatment" in full.labels[i].lower() else col};opacity:{1 if "water treatment" in full.labels[i].lower() else .55 + .45 * (k % 2)}"></span>'
+        segs = "".join(f'<span style="width:{100 * full.weights[i] / Wst:.2f}%;background:{"#34D399" if kit(i) else col};opacity:{1 if kit(i) else .5 + .5 * (k % 2)}"></span>'
                        for k, i in enumerate(sorted(sol.items, key=lambda i: -full.weights[i])))
-        return f'<div style="display:flex;align-items:center;gap:14px;margin-top:10px"><b style="width:92px;font-size:16px;color:#C9CED9">{label}</b><div class="load" style="flex:1;background:#1A1E2B">{segs}</div></div>'
-    LOADS = (f'<div class="card cd" style="margin-top:16px;padding:14px 20px">{bar(o_st, "Optimal", "#A99BFF")}{bar(g_st, "Greedy", "#F87171")}'
-             f'<div class="cap" style="margin-left:106px"><span>each block is one bundle, width = its weight</span><span style="color:#34D399;opacity:1">green = water treatment kit</span><span>{f0(Wst)} kg</span></div></div>')
+        return f'<div style="display:flex;align-items:center;gap:16px;margin-top:12px"><b style="width:110px;font-size:19px">{label}</b><div class="load" style="flex:1;background:#1A1E2B">{segs}</div></div>'
+
+    def split(chart, card, theme):
+        box = "cd" if theme == "dark" else "cw"
+        return f'<div class="split"><div class="card {box} chartbox">{chart}</div>{card}</div>'
+
+    def take(cls, big, color, text, extra=""):
+        return f'<div class="card {cls} take"><div class="big" style="color:{color}">{big}</div><p>{text}</p>{extra}</div>'
 
     # 1 Title (dark) · Faizan
     S.append(("dark", "Faizan", f"""<div class="row" style="align-items:center;gap:14px"><img src="{logo}" style="width:52px;height:52px;border-radius:50%;background:#fff;padding:3px">
-      <div class="k" style="letter-spacing:.12em">NUST SEECS · CS251 Design and Analysis of Algorithms · Topic T7</div></div>
-      <h1 style="margin-top:84px">How do you pack a<br><span class="g">flood-relief truck?</span></h1>
-      <div class="lead">The 0/1 knapsack problem, solved three ways: exhaustive search, dynamic programming and greedy. Proved, measured and applied to a real decision.</div>
-      <div class="who"><div class="card cd"><b>Rana Hammad</b><span>475203 · coordinator</span></div><div class="card cd"><b>Syed M. Ahmed</b><span>465025</span></div><div class="card cw"><b>Faizan Anwar</b><span>455259</span></div></div>"""))
+      <div class="k" style="letter-spacing:.12em">NUST SEECS · CS251 Design and Analysis of Algorithms</div></div>
+      <h1 style="margin-top:96px">How do you pack a<br><span class="g">flood-relief truck?</span></h1>
+      <div class="lead">Three ways to solve the 0/1 knapsack problem, and what each one costs.</div>
+      <div class="who"><div class="card cd"><b>Rana Hammad</b><span>475203</span></div><div class="card cd"><b>Syed M. Ahmed</b><span>465025</span></div><div class="card cw"><b>Faizan Anwar</b><span>455259</span></div></div>"""))
 
     # 2 Problem (light) · Faizan
-    S.append(("light", "Faizan", f"""{kicker("The problem")}<h2>2,000 kg of space, 2,489 kg of supplies</h2>
-      <p class="sub">Each bundle goes on the truck whole or stays behind. We want the load that helps the most people.</p>
-      <div class="row">
-       <div class="col card cw"><h3>{ic("box", "#5B3FE0")}Items</h3><p>40 relief bundles of 16 types: food, water, shelter, medicine, hygiene and power.</p></div>
-       <div class="col card cw"><h3>{ic("weight", "#0891B2")}Weight w<sub>i</sub></h3><p>Real kilograms from published relief-kit lists, such as the 45 kg IFRC family tent.</p></div>
-       <div class="col card cw"><h3>{ic("users", "#059669")}Value v<sub>i</sub></h3><p>People one bundle supports for a week, with every assumption written down.</p></div></div>
-      <div class="card cd" style="margin-top:18px;display:flex;align-items:center;gap:22px">
-       <span class="mono" style="font-size:23px">maximise Σ v<sub>i</sub>x<sub>i</sub>   subject to   Σ w<sub>i</sub>x<sub>i</sub> ≤ W,   x<sub>i</sub> ∈ {{0, 1}}</span>
-       <span style="flex:1"></span><span class="tag" style="background:#DC2626">NP-HARD</span></div>
-      <div class="card cw" style="margin-top:18px;padding:18px 22px"><div style="display:flex;justify-content:space-between;font-size:17px;margin-bottom:8px"><b>What the warehouse holds</b><span style="color:#DC2626;font-weight:600">489 kg must stay behind</span></div>
-       <div class="load" style="height:30px"><span style="width:80.35%;background:linear-gradient(90deg,#5B3FE0,#0891B2)"></span><span style="width:19.65%;background:repeating-linear-gradient(135deg,#FCA5A5 0 8px,#FEE2E2 8px 16px)"></span></div>
-       <div class="cap"><span>0 kg</span><span>truck limit 2,000 kg</span><span>2,489 kg</span></div></div>
-      {read("<b>Why it is hard:</b> n bundles give 2ⁿ possible loads. 40 bundles already give about a trillion.")}"""))
+    S.append(("light", "Faizan", f"""{kicker("The problem")}<h2>The truck can't take <span class="g">everything</span></h2>
+      <p class="sub">Each relief bundle goes on whole or stays behind. Which bundles help the most people?</p>
+      <div class="card cw" style="padding:28px 32px;margin-top:26px"><div style="display:flex;justify-content:space-between;font-size:21px;margin-bottom:14px"><b>Supplies in the warehouse</b><span style="color:#DC2626;font-weight:600">some must stay behind</span></div>
+       <div class="load" style="height:44px"><span style="width:80.35%;background:linear-gradient(90deg,#5B3FE0,#0891B2)"></span><span style="width:19.65%;background:repeating-linear-gradient(135deg,#FCA5A5 0 10px,#FEE2E2 10px 20px)"></span></div>
+       <div class="cap" style="font-size:17px"><span></span><span style="margin-left:42%">truck limit: 2,000 kg</span><span></span></div></div>
+      <div class="row tall" style="margin-top:22px">
+       <div class="col card cw"><h3>{ic("box", "#5B3FE0", 48)}Items</h3><p>Food, water, shelter, medicine, hygiene and power bundles.</p></div>
+       <div class="col card cw"><h3>{ic("weight", "#0891B2", 48)}Weight</h3><p>Real kilograms from published relief-kit lists.</p></div>
+       <div class="col card cd"><h3>{ic("users", "#34D399", 48)}Value</h3><p>How many people a bundle supports for a week.</p></div></div>"""))
 
     # 3 Three algorithms (dark) · Faizan
-    S.append(("dark", "Faizan", f"""{kicker("Our approach")}<h2>One problem, three trade-offs</h2>
-      <p class="sub">Two exact methods that differ in what they pay for, and one fast method that may miss the optimum.</p>
-      <div class="row">
-       <div class="col card cd"><span class="tag" style="background:#6D4AFF">EXACT</span><h3 style="margin-top:12px">{ic("layers", "#A99BFF", 30)}Exhaustive search</h3><p>Try every subset as a bitmask and keep the best that fits.</p>
-         <div class="bound mono">Θ(n·2ⁿ) time<br>Gray code: Θ(2ⁿ)</div><p style="margin-top:10px;font-size:16px">Presented by Syed</p></div>
-       <div class="col card cd"><span class="tag" style="background:#DC2626">EXACT</span><h3 style="margin-top:12px">{ic("grid", "#F87171", 30)}Dynamic programming</h3><p>Best value for every prefix and capacity: skip the item or take it.</p>
-         <div class="bound mono">Θ(nW) time<br>1-D: W + nW/8 bytes</div><p style="margin-top:10px;font-size:16px">Presented by Rana</p></div>
-       <div class="col card cw"><span class="tag" style="background:#059669">HEURISTIC</span><h3 style="margin-top:12px">{ic("zap", "#059669", 30)}Greedy</h3><p>Sort by people per kg and add whatever still fits.</p>
-         <div class="bound mono">Θ(n log n) time<br>greedy+ ≥ ½ · OPT</div><p style="margin-top:10px;font-size:16px">Presented by Faizan</p></div></div>
-      <div class="card cd" style="margin-top:16px;padding:6px 6px"><div class="cmp">
-       <div class="h"></div><div class="h">Exhaustive</div><div class="h">DP</div><div class="h">Greedy</div>
-       <div>Always optimal</div><div style="color:#34D399">yes</div><div style="color:#34D399">yes</div><div style="color:#F87171">no</div>
-       <div>Grows with</div><div>2ⁿ</div><div>n × W</div><div>n log n</div></div></div>
-"""))
+    def algo(cls, tag, tc, icon, col, name, idea, good, bad, who):
+        tick = "#34D399" if cls == "cd" else "#059669"; cross = "#F87171" if cls == "cd" else "#DC2626"
+        return (f'<div class="col card {cls}"><span class="tag" style="background:{tc}">{tag}</span><h3 style="margin-top:18px">{ic(icon, col, 48)}{name}</h3>'
+                f'<p>{idea}</p><ul class="t" style="margin-top:16px"><li>{ic("check", tick, 26)}{good}</li><li>{ic("x", cross, 26)}{bad}</li></ul>'
+                f'<p style="margin-top:16px;font-size:16px;opacity:.7">{who}</p></div>')
+    S.append(("dark", "Faizan", f"""{kicker("Our approach")}<h2>Three ways to solve it</h2>
+      <p class="sub">Two always find the best load. One is much faster but can get it wrong.</p>
+      <div class="row tall" style="align-items:stretch">
+       {algo("cd", "EXACT", "#6D4AFF", "layers", "#A99BFF", "Exhaustive", "Try every possible load and keep the best.", "Always the best answer", "Too slow beyond ~25 items", "Syed")}
+       {algo("cd", "EXACT", "#DC2626", "grid", "#F87171", "Dynamic programming", "Build up the best answer for every smaller truck.", "Always the best answer", "Needs a lot of memory", "Rana")}
+       {algo("cw", "FAST", "#059669", "zap", "#059669", "Greedy", "Take the most people-per-kg bundles first.", "Fast at any size", "Can miss the best load", "Faizan")}</div>"""))
 
-    # 4 How we tested (light) · Faizan
-    S.append(("light", "Faizan", f"""{kicker("Method")}<h2>How we know the results are right</h2>
-      <p class="sub">Every number in this talk comes from code we tested first, then timed the same way every time.</p>
-      <div class="row">
-       <div class="col card cw"><h3>{ic("shield", "#059669", 30)}Correctness</h3><ul class="t">
-         <li><span class="step">1</span>98 tests, including edge cases: n = 0, W = 0, nothing fits, everything fits, ratio ties</li>
-         <li><span class="step">2</span>For every n ≤ 20, exhaustive and DP must return the same optimum</li>
-         <li><span class="step">3</span>Every answer is re-checked for weight and value</li></ul></div>
-       <div class="col card cd"><h3>{ic("timer", "#22D3EE", 30)}Measurement</h3><ul class="t">
-         <li><span class="step">1</span>10 random instances per setting, each timed 5 times, median reported</li>
-         <li><span class="step">2</span>One warm-up run, generation and file I/O excluded</li>
-         <li><span class="step">3</span>Peak memory with tracemalloc, seeds and machine recorded</li></ul></div></div>
-      <div class="row" style="margin-top:16px">
-       <span class="pill">{ic("flask", "#5B3FE0", 22)}5 Pisinger instance families</span><span class="pill">{ic("alert", "#D97706", 22)}2 adverse cases built to break greedy</span>
-       <span class="pill">{ic("check", "#059669", 22)}exact methods agreed on every instance</span></div>"""))
+    # 4 Method (light) · Faizan
+    S.append(("light", "Faizan", f"""{kicker("Method")}<h2>How we made sure it's right</h2>
+      <p class="sub">We tested the code before we timed it, and timed everything the same way.</p>
+      <div class="row tall" style="align-items:stretch;margin-top:50px">
+       <div class="col card cw" style="min-height:330px"><h3>{ic("shield", "#059669", 56)}Tested</h3><p>98 automatic tests. The two exact methods must always agree on the best answer.</p></div>
+       <div class="col card cd"><h3>{ic("repeat", "#22D3EE", 56)}Repeated</h3><p>Every timing is run many times on random inputs, and we report the typical result.</p></div>
+       <div class="col card cw"><h3>{ic("alert", "#D97706", 56)}Stress-tested</h3><p>We built special cases designed to make greedy fail.</p></div></div>"""))
 
     # 5 Exhaustive (dark) · Syed
-    S.append(("dark", "Syed", f"""{kicker("Exhaustive search")}<h2>Every extra item <span class="g">doubles</span> the work</h2>
-      <div class="row" style="align-items:stretch">
-       <div class="card cd chartbox" style="flex:1.75;height:420px">{F.exhaustive("dark")}</div>
-       <div class="col" style="display:grid;gap:14px">
-        {stat("cd", human_ms(N['e1_plain']), f"plain bitmask at n = {N['e1_nmax']}")}
-        {stat("cw", f"{N['e1_speedup']:.1f}×", "faster with Gray code, which flips one item per step", "#5B3FE0")}
-        {stat("cd", "~10⁶×", "slower at n = 40 than at n = 20", "#F87171")}</div></div>
-      {read("<b>How to read it:</b> the y-axis is logarithmic, so a straight line means exponential growth. Each step right roughly doubles the time.")}"""))
+    S.append(("dark", "Syed", f"""{kicker("Exhaustive search")}<h2>Every extra item <span class="g">doubles</span> the time</h2>
+      {split(F.exhaustive("dark"), take("cw", "2×", "#5B3FE0", "slower for every item you add. Fine for 20 items, hopeless for 40.", '<p style="margin-top:14px;font-size:17px;opacity:.75">Gray-code order makes it 6.5× faster, but it still doubles.</p>'), "dark")}"""))
 
     # 6 DP (light) · Rana
-    S.append(("light", "Rana", f"""{kicker("Dynamic programming")}<h2>Linear in n and W. <span class="g">Memory</span> is the limit.</h2>
-      <p class="sub">T[i][c] = max(T[i−1][c], T[i−1][c−w<sub>i</sub>] + v<sub>i</sub>). One table cell per item and capacity.</p>
-      <div class="card cw chartbox" style="height:300px">{F.dp("light")}</div>
-      <div class="row" style="margin-top:14px">
-       {stat("cw", f"{N['e3_slope_n']:.2f} · {N['e3_slope_W']:.2f}", "log-log slopes in n and W. A slope of 1 means linear.")}
-       {stat("cd", f"{N['e3_numpy_speedup']:.0f}×", "faster by updating a whole row with one NumPy operation", "#A99BFF")}
-       {stat("cw", f"{f1(N['e3_mem_full'] / N['e3_mem_1d'])}×", "less memory with one row plus a bit matrix to recover the items", "#0891B2")}</div>"""))
+    S.append(("light", "Rana", f"""{kicker("Dynamic programming")}<h2>Fast and exact, until <span class="g">memory</span> runs out</h2>
+      {split(F.dp("light"), take("cd", f"{N['e3_numpy_speedup']:.0f}×", "#A99BFF", "faster when NumPy fills a whole row of the table at once.", '<p style="margin-top:14px;font-size:17px;opacity:.75">Keeping only one row cuts memory about 20×.</p>'), "light")}"""))
 
     # 7 Greedy (dark) · Faizan
-    S.append(("dark", "Faizan", f"""{kicker("Greedy")}<h2>Fast, and usually close to optimal</h2>
-      <div class="row" style="align-items:stretch">
-       <div class="card cd chartbox" style="flex:1.7;height:430px">{F.gap("dark")}</div>
-       <div class="col" style="display:grid;gap:14px">
-        {stat("cw", human_ms(N['e2_ms']), f"to sort and pack {f0(N['e2_nmax'])} items", "#059669")}
-        {stat("cd", f"{100 * N['e5_opt_share']:.0f}%", "of test runs were exactly optimal")}
-        <div class="card cd"><p style="font-size:18px"><b style="color:#34D399">At n = 1,000</b> every gap is at most 0.21%.</p><p style="font-size:18px;margin-top:8px"><b style="color:#ECEEF4">Strongly correlated is hard</b> because value ≈ weight + constant, so every ratio looks alike.</p></div></div></div>
-      {read("<b>Gap</b> = (optimal − greedy) / optimal. Light bar: worst of 10 runs. Solid bar: median. Smaller is better.")}"""))
+    S.append(("dark", "Faizan", f"""{kicker("Greedy")}<h2>Usually within <span class="g">a few percent</span></h2>
+      {split(F.gap("dark"), take("cw", "55 ms", "#059669", "to pack 100,000 items. Often it finds the best load outright.", '<p style="margin-top:14px;font-size:17px;opacity:.75">It struggles when every bundle has a similar value per kg.</p>'), "dark")}"""))
 
     # 8 Trap (light) · Faizan
-    S.append(("light", "Faizan", f"""{kicker("The greedy trap")}<h2>…but greedy can be <span class="g">arbitrarily bad</span></h2>
-      <div class="row" style="align-items:stretch">
-       <div class="card cw chartbox" style="flex:1.45;height:440px">{F.trap("light")}</div>
-       <div class="col" style="display:grid;gap:14px;align-content:start">
-        <div class="card cw"><h3>{ic("alert", "#DC2626", 30)}The trap</h3><p>A tiny gem (weight 1, value 2) has the best ratio, so greedy takes it first. Now the crate (weight W, value W) no longer fits.</p></div>
-        <div class="card cd"><div class="big" style="color:#F87171;font-size:64px">{100 * trap_big['greedy/opt']:.3f}%</div><div class="lbl">of the optimum at W = {f0(trap_big.W)}</div></div>
-        <div class="card cw"><h3>{ic("shield", "#059669", 30)}Our fix: greedy+</h3><p>Return the better of greedy and the single best item. One extra comparison, guaranteed ≥ ½ · OPT.</p></div></div></div>"""))
+    S.append(("light", "Faizan", f"""{kicker("The greedy trap")}<h2>…but greedy can fail <span class="g">badly</span></h2>
+      {split(F.trap("light"), take("cd", "greedy+", "#34D399", "Also try the single best item and keep whichever is better. Always at least half the best answer.", '<p style="margin-top:14px;font-size:17px;opacity:.75">The trap: a tiny gem with a great ratio fills the space a huge crate needed.</p>'), "light")}"""))
 
     # 9 Surprise (dark) · Syed
-    S.append(("dark", "Syed", f"""{kicker("A result we did not expect")}<h2>When the "slow" algorithm <span class="g">wins</span></h2>
-      <p class="sub">With only 10 items but a huge capacity, brute force beats DP. DP pays for every unit of W, exhaustive search does not.</p>
-      <div class="row" style="align-items:stretch">
-       <div class="card cd chartbox" style="flex:1.5;height:380px">{F.surprise("dark")}</div>
-       <div class="col" style="display:grid;gap:14px">
-        {stat("cw", human_ms(b6.loc['exhaustive_gray'].ms), "exhaustive search: 1,024 subsets", "#5B3FE0")}
-        {stat("cd", human_ms(b6.loc['dp_numpy'].ms), f"DP: 10⁷ cells and {f0(b6.loc['dp_numpy'].peak_kib / 1024)} MiB, W = {f0(big.W.max())}", "#F87171")}
-        <div class="card cd"><p class="mono" style="font-size:16px">exhaustive wins when<br>2ⁿ · {N['k_gray']:.0f} ns &lt; (n+1)(W+1) · {N['k_dp']:.1f} ns</p></div></div></div>"""))
+    S.append(("dark", "Syed", f"""{kicker("A result we didn't expect")}<h2>Sometimes the "slow" method <span class="g">wins</span></h2>
+      {split(F.surprise("dark"), take("cw", "55×", "#DC2626", "DP is slower than brute force with 10 items and a huge capacity.", '<p style="margin-top:14px;font-size:17px;opacity:.75">DP pays for every kilogram of capacity. Exhaustive search only pays for items.</p>'), "dark")}"""))
 
     # 10 Case study (light) · Rana
-    S.append(("light", "Rana", f"""{kicker("Case study")}<h2>Our 2,000 kg truck supports <span class="g">{f0(fo['dp_1d']['value'])} people</span></h2>
-      <p class="sub">We solved the truck at every capacity from 100 to 2,500 kg to see where greedy's shortcut costs lives.</p>
-      <div class="card cw chartbox" style="height:310px">{F.truck("light")}</div>
-      <div class="row" style="margin-top:14px">
-       {stat("cw", "0", "people lost at 2,000 kg. Greedy matches DP here by luck.", "#059669")}
-       {stat("cd", f0(N['e7_worst'].lost_people), f"people lost at {f0(Wst)} kg, the worst capacity", "#F87171")}
-       {stat("cw", f"{100 * N['e7_share_subopt']:.0f}%", "of capacities where greedy is not optimal", "#D97706")}</div>"""))
+    S.append(("light", "Rana", f"""{kicker("Case study")}<h2>On our truck, greedy <span class="g">costs lives</span></h2>
+      {split(F.truck("light"), take("cd", f0(N['e7_worst'].lost_people), "#F87171", f"people left behind at {f0(Wst)} kg, compared with the best load.", '<p style="margin-top:14px;font-size:17px;opacity:.75">At our real 2,000 kg limit greedy happens to match the best load: 1,914 people.</p>'), "light")}"""))
 
     # 11 Why greedy lost (dark) · Rana
-    S.append(("dark", "Rana", f"""{kicker("Case study · 500 kg")}<h2>Why greedy left {f0(o_st.value - g_st.value)} people behind</h2>
-      <p class="sub" style="margin-bottom:16px">Same truck, same bundles. One early choice decides everything that follows.</p>
-      <div class="row" style="align-items:stretch">
-       <div class="col card cw"><span class="tag" style="background:#5B3FE0">OPTIMAL · DP</span>
-         <div class="stat" style="margin-top:10px;color:#5B3FE0">{f0(o_st.value)} <small>people</small></div><div class="lbl">{f0(o_st.weight)} kg used</div>
-         <p style="margin-top:10px;font-size:18px">Takes the <b style="color:#101322">{only_o.lower()}</b> (310 kg, 400 people). It is heavy, but nothing else serves as many people per load.</p></div>
-       <div class="col card cd"><span class="tag" style="background:#DC2626">GREEDY</span>
-         <div class="stat" style="margin-top:10px;color:#F87171">{f0(g_st.value)} <small>people</small></div><div class="lbl">{f0(g_st.weight)} kg used</div>
-         <p style="margin-top:10px;font-size:18px">Fills up first with higher-ratio small bundles: tarpaulins, medicines, blankets, food cartons and a generator. The water kit no longer fits.</p></div></div>
-      {LOADS}
-      {read("<b>The lesson:</b> a high ratio is not the same as a high total. DP checks the combinations greedy never looks at, for about a millisecond.")}"""))
+    S.append(("dark", "Rana", f"""{kicker("Case study · 500 kg")}<h2>One early choice made the difference</h2>
+      <p class="sub">Each block is one bundle. Its width is its weight.</p>
+      <div class="card cd" style="padding:26px 30px;margin-top:10px">{bar(o_st, "Best load", "#A99BFF")}{bar(g_st, "Greedy", "#F87171")}
+       <div class="cap" style="margin-left:126px;font-size:16px"><span style="color:#34D399;opacity:1;font-weight:600">green = water treatment kit</span></div></div>
+      <div class="row" style="margin-top:22px;align-items:stretch">
+       <div class="col card cw" style="padding:28px 30px"><h3>{ic("check", "#059669", 34)}Best load</h3><p>Takes the heavy water treatment kit, which serves 400 people on its own.</p></div>
+       <div class="col card cd" style="padding:28px 30px"><h3>{ic("x", "#F87171", 34)}Greedy</h3><p>Grabs small high-ratio bundles first, so the kit no longer fits.</p></div></div>"""))
 
     # 12 Demo (light) · Syed
-    S.append(("light", "Syed", f"""{kicker("Live demo")}<h2>Knapsack Lab: <span class="g">try to beat DP</span></h2>
-      <p class="sub">An offline web app built on our own code and measured results.</p>
+    S.append(("light", "Syed", f"""{kicker("Live demo")}<h2>Try to beat <span class="g">the algorithm</span></h2>
+      <p class="sub">An interactive app built on our code. Load the truck yourself and watch DP solve it.</p>
       <div class="row"><div class="col card cw" style="padding:10px"><img src="{img(shots / 'shot_cmp-500-static.png')}" style="width:100%;border-radius:12px;display:block"></div>
-        <div class="col card cw" style="padding:10px"><img src="{img(shots / 'shot_dp-1-static.png')}" style="width:100%;border-radius:12px;display:block"></div></div>
-      <div class="row" style="margin-top:16px;flex-wrap:wrap">
-       <span class="pill"><span class="step" style="background:#EEEBFF;color:#4C33C9">1</span>Compare at 500 kg</span>
-       <span class="pill"><span class="step" style="background:#EEEBFF;color:#4C33C9">2</span>Load the truck by hand</span>
-       <span class="pill"><span class="step" style="background:#EEEBFF;color:#4C33C9">3</span>Watch the DP table fill</span>
-       <span class="pill"><span class="step" style="background:#EEEBFF;color:#4C33C9">4</span>Drag the greedy trap</span></div>"""))
+        <div class="col card cw" style="padding:10px"><img src="{img(shots / 'shot_dp-1-static.png')}" style="width:100%;border-radius:12px;display:block"></div></div>"""))
 
-    # 13 Which algorithm when (dark) · Rana
-    S.append(("dark", "Rana", f"""{kicker("Takeaways")}<h2>Which algorithm, when?</h2>
-      <p class="sub">Pick by input size and capacity, not by habit.</p>
-      <div class="row">
-       <div class="col card cd"><h3>{ic("layers", "#A99BFF", 30)}n ≲ 25</h3><p><b style="color:#ECEEF4">Exhaustive</b> with Gray code. Exact, almost no memory, and faster than DP when W is large.</p></div>
-       <div class="col card cd"><h3>{ic("grid", "#F87171", 30)}n · W ≲ 10⁸</h3><p><b style="color:#ECEEF4">DP</b>. Exact in Θ(nW). Switch to the 1-D version when memory is tight.</p></div>
-       <div class="col card cd"><h3>{ic("zap", "#34D399", 30)}Huge n or W</h3><p><b style="color:#ECEEF4">Greedy+</b>, with the Dantzig bound to show how far from optimal it could be.</p></div></div>
-      <div class="card cw" style="margin-top:18px"><h3>{ic("truck", "#5B3FE0", 30)}For the relief truck: use DP</h3><p>40 × 2,000 = 80,000 cells, about a millisecond. Greedy can cost up to <b style="color:#101322">{f0(N['e7_worst'].lost_people)} people</b> for no real time saving.</p></div>"""))
+    # 13 Takeaways (dark) · Rana
+    S.append(("dark", "Rana", f"""{kicker("Takeaways")}<h2>Which one should you use?</h2>
+      <p class="sub">It depends on how many items and how big the truck is.</p>
+      <div class="row tall" style="align-items:stretch">
+       <div class="col card cd"><h3>{ic("layers", "#A99BFF", 48)}Few items</h3><p>Exhaustive search. Simple, exact and tiny on memory.</p></div>
+       <div class="col card cd"><h3>{ic("grid", "#F87171", 48)}Normal size</h3><p>Dynamic programming. Exact and fast enough.</p></div>
+       <div class="col card cd"><h3>{ic("zap", "#34D399", 48)}Huge inputs</h3><p>Greedy+, when an exact answer is too expensive.</p></div></div>
+      <div class="card cw" style="margin-top:22px;display:flex;align-items:center;gap:18px;padding:26px 30px">{ic("truck", "#5B3FE0", 48)}<p style="font-size:24px"><b style="color:#101322">For the relief truck, use DP.</b> It takes about a millisecond, and greedy can leave people behind.</p></div>"""))
 
     # 14 Thanks (light) · All
-    S.append(("light", "All", f"""<h1 style="margin-top:150px">Thank you</h1><div class="lead">Questions?</div>
-      <div class="row" style="margin-top:56px;flex-wrap:wrap"><span class="pill mono" style="font-size:16px">pytest</span><span class="pill mono" style="font-size:16px">run_algorithm -a all -i data/relief_truck.json</span>
-       <span class="pill mono" style="font-size:16px">github.com/m-faizananwar/CS251-Knapsack</span></div>
-      <p style="margin-top:28px;font-size:16px;color:var(--dim)">Pisinger (2005) · Kellerer, Pferschy &amp; Pisinger (2004) · Dantzig (1957) · Sphere Handbook (2018) · IFRC/ICRC Emergency Items Catalogue</p>"""))
+    S.append(("light", "All", f"""<h1 style="margin-top:170px">Thank you</h1><div class="lead">Questions?</div>
+      <div class="row" style="margin-top:56px"><span class="pill">{ic("chart", "#5B3FE0", 22)}github.com/m-faizananwar/CS251-Knapsack</span></div>"""))
 
     total = len(S)
     names = {"Faizan": "Faizan Anwar", "Rana": "Rana Hammad", "Syed": "Syed M. Ahmed", "All": "All members"}
