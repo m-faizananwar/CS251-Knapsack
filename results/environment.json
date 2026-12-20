@@ -1,0 +1,9 @@
+{
+ "python": "3.14.7",
+ "numpy": "2.5.5",
+ "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+ "processor": "arm",
+ "machine": "arm64",
+ "quick": false,
+ "date": "2026-12-20 20:36"
+}
