@@ -7,7 +7,8 @@ export function setTheme(t: "dark" | "light") {
   subs.forEach((f) => f());
 }
 export function initTheme() {
-  let t: string | undefined; try { t = localStorage.kt; } catch { /* */ }
+  let t: string | undefined = document.documentElement.dataset.theme; if (t !== "dark" && t !== "light") t = undefined;
+  if (!t) try { t = localStorage.kt; } catch { /* */ }
   setTheme((t as "dark" | "light") || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark"));
 }
 export const useTheme = () => useSyncExternalStore((f) => (subs.add(f), () => subs.delete(f)), read);
