@@ -113,6 +113,13 @@ def worst_case_story(N):
 
 # ------------------------------------------------------------------------------------------------- html
 CSS = """
+.comp{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:6px 0 10px}
+.cc{border:1px solid #E5E7EB;border-radius:10px;padding:8px 10px;break-inside:avoid;box-shadow:inset 0 1px 0 #fff,0 4px 12px -10px rgba(17,24,39,.35)}
+.cc b{display:flex;align-items:center;gap:7px;font-family:"Clash Display";font-weight:600;font-size:10.4pt;margin-bottom:2px}
+.cc b i{width:9px;height:9px;border-radius:3px;display:inline-block}
+.cc span{display:block;font-size:8.8pt;color:#4B5563;line-height:1.4}
+.cc code{display:inline-block;margin-top:4px;font-size:7.8pt}
+
 @page{size:A4;margin:13mm 14mm 13mm 14mm}
 :root{--ink:#111827;--dim:#4B5563;--faint:#9CA3AF;--line:#E5E7EB;--accent:#5B3FE0;--accent2:#0891B2;--good:#059669;--bad:#DC2626;--warn:#D97706;--soft:#F5F3FF}
 *{box-sizing:border-box}
@@ -284,6 +291,18 @@ the truck size shows this is luck: greedy is suboptimal at {100 * N['e7_share_su
 loses up to {f0(N['e7_worst'].lost_people)} people. On the reduced instance used for the exhaustive cross-check, it loses {lost_red}.
 We built an interactive visualizer so the class can see these effects live.</p>
 
+<h2><span class="num">●</span>Project components at a glance</h2>
+<p>Everything we built, what it does, and where it lives in the submitted code.</p>
+<div class="comp">
+ <div class="cc"><b><i style="background:#5B3FE0"></i>Algorithms</b><span>Exhaustive search (bitmask and Gray code), dynamic programming (2-D table, NumPy, 1-D with bit matrix), greedy and greedy+.</span><code>knapsack/algorithms.py</code></div>
+ <div class="cc"><b><i style="background:#0891B2"></i>Command-line tool</b><span>Runs any algorithm on a JSON instance or a generated one and prints value, weight, items and time.</span><code>run_algorithm</code></div>
+ <div class="cc"><b><i style="background:#059669"></i>Tests</b><span>98 automatic tests: edge cases, and exhaustive and DP must agree on every small instance.</span><code>tests/</code></div>
+ <div class="cc"><b><i style="background:#D97706"></i>Instance generators</b><span>Five Pisinger families plus two adverse cases built to break greedy.</span><code>knapsack/generators.py</code></div>
+ <div class="cc"><b><i style="background:#DC2626"></i>Experiments</b><span>Runtime, memory and optimality-gap experiments with 10 seeds and 5 timings each. Results and figures saved as CSV and PNG.</span><code>experiments/, results/</code></div>
+ <div class="cc"><b><i style="background:#7C3AED"></i>Case study</b><span>A 40-bundle flood-relief truck with sourced weights, solved at every capacity from 100 to 2,500 kg.</span><code>case_study/, data/</code></div>
+ <div class="cc"><b><i style="background:#0F766E"></i>Interactive visualizer</b><span>Offline web app: load the truck by hand, watch the DP table fill, drag the greedy trap, predict running time.</span><code>visualizer/index.html</code></div>
+ <div class="cc"><b><i style="background:#111827"></i>Report and slides</b><span>This report and a 14-slide presentation, both rebuilt automatically from the measured results.</span><code>report/, slides/</code></div>
+</div>
 <h2><span class="num">2</span>Problem and mapping</h2>
 <p>We have n items, each with an integer weight w<sub>i</sub> &gt; 0 and value v<sub>i</sub> &gt; 0, and an integer capacity W.
 We choose a subset S with Σ<sub>i∈S</sub> w<sub>i</sub> ≤ W that maximises Σ<sub>i∈S</sub> v<sub>i</sub>. Items are taken whole or not at all.
