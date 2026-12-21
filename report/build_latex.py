@@ -467,14 +467,16 @@ Huge $n$ or $W$ & Greedy+ & $\Theta(n\log n)$, at least half of optimal, and the
 
 % ---------------------------------------------------------------- 9
 \section{{Interactive visualizer}}
-For the presentation we built \code{{visualizer/index.html}}, a single web page that works offline. Its knapsack code is a direct port of our Python,
+For the presentation we built \code{{visualizer/index.html}}, a single web page that works offline. It is written in React with animated charts, sliders and transitions (source in \code{{app/}}). Its knapsack code is a direct port of our Python,
 and it loads our measured results. It has four views: load the truck yourself and try to beat the optimal answer, watch the dynamic-programming
 table fill cell by cell and trace back the chosen items, drag the greedy trap until greedy collapses, and predict any algorithm's running time
 from our measured constants.
 \begin{{figure}}[H]\centering
-\begin{{subfigure}}{{0.49\textwidth}}\includegraphics[width=\textwidth]{{shot_cmp-500-static.png}}\caption{{Optimal and greedy loads at 500\,kg}}\end{{subfigure}}\hfill
-\begin{{subfigure}}{{0.49\textwidth}}\includegraphics[width=\textwidth]{{shot_dp-1-static.png}}\caption{{The filled table and its trace-back}}\end{{subfigure}}
-\caption{{Two views of the visualizer.}}\end{{figure}}
+\includegraphics[width=0.92\textwidth]{{shot_cmp-500-static.png}}
+\caption{{Relief truck view at 500\,kg in Compare mode: the best load and greedy's load side by side, with greedy 116 people behind.}}\end{{figure}}
+\begin{{figure}}[H]\centering
+\includegraphics[width=0.92\textwidth]{{shot_dp-1-static.png}}
+\caption{{DP table view after the animation finishes: every cell filled, and the trace-back highlighted in green.}}\end{{figure}}
 
 % ---------------------------------------------------------------- 10
 \section{{Limitations}}
