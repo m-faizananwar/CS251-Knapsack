@@ -2,17 +2,15 @@ import { useState } from "react";
 import { TriangleAlert, ShieldCheck } from "lucide-react";
 import { RangeSlider } from "@/components/motion/range-slider";
 import { NumberTicker } from "@/components/motion/number-ticker";
-import { BarChart, BarChartPlot, BarChartTooltip, BarChartLegend } from "@/components/charts/bar-chart";
+import { BarChart, BarChartPlot, BarChartTooltip } from "@/components/charts/bar-chart";
 import { Card, Delta } from "@/lib/ui";
-import { GAPS, fmt } from "@/lib/knapsack";
+import { fmt } from "@/lib/knapsack";
 
 export function TrapView() {
   const [e, setE] = useState(30); // log10(W) × 10
   const W = Math.round(10 ** (e / 10)), opt = Math.max(W, 2), g = Math.min(2, opt), pct = (100 * g) / opt;
-  const fams = [...new Set(GAPS.map((r) => r.family))], ns = [...new Set(GAPS.map((r) => r.n))];
-  const COLORS = ["#8B7BFF", "#22D3EE", "#34D399"];
   return (
-    <div className="grid gap-4 lg:grid-cols-2">
+    <div className="mx-auto grid w-full max-w-3xl gap-4">
       <Card title="How bad can greedy get?" icon={<TriangleAlert className="size-3.5" />} color="#F87171"
         sub="Two items: weight 1 value 2, and weight W value W. Greedy grabs the small one by ratio and the big one no longer fits.">
         <div className="mb-2 flex justify-between text-[12.5px] text-muted-foreground"><span>Capacity W</span><NumberTicker value={W} locale="en-US" className="font-num text-sm font-semibold text-foreground" /></div>
@@ -33,16 +31,6 @@ export function TrapView() {
           </BarChart>
         </div>
         <div className="callout mt-4"><ShieldCheck className="size-4 shrink-0 text-emerald-400" /><span><b>Greedy+</b> also checks the single most valuable item, so it never falls below half the optimum.</span></div>
-      </Card>
-      <Card title="On random data it's excellent" icon={<ShieldCheck className="size-3.5" />} color="#34D399" sub="Worst gap between greedy and the optimum over 10 instances, by instance family and size. Lower is better.">
-        <BarChart label="Greedy worst-case gap by family and size" categories={fams.map((f) => f.replaceAll("_", " "))}
-          series={ns.map((n, j) => ({ id: `n${n}`, name: `n = ${n}`, color: COLORS[j % 3], values: fams.map((f) => 100 * (GAPS.find((r) => r.family === f && r.n === n)?.max ?? 0)) }))}
-          formatValue={(v) => `${v.toFixed(2)}%`} formatTick={(v) => `${v}%`}>
-          <BarChartPlot height={300} />
-          <BarChartTooltip />
-          <BarChartLegend />
-        </BarChart>
-        <p className="mt-3 text-[13px] text-muted-foreground">The worst case is a few percent on small, strongly correlated instances. With 1,000 items every gap is a fraction of a percent.</p>
       </Card>
     </div>
   );
